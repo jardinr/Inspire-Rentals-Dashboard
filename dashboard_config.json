@@ -1,0 +1,30 @@
+{
+  "GLOBAL_CONFIG": {
+    "PHASE2_RECOVERY_RATIO": 0.60,
+    "PHASE3_RECOVERY_RATIO": 0.40,
+    "FACILITY_BUFFER_PCT": 0.20,
+    "PHASE1_SPACE_SPLIT": 0.40,
+    "PHASE2_SPACE_SPLIT": 0.60
+  },
+  "CITY_CONFIG": {
+    "CT": {
+      "name": "Cape Town",
+      "movingCostSqm": 180,
+      "quietWindow": "May – August"
+    },
+    "JHB": {
+      "name": "Johannesburg",
+      "movingCostSqm": 150,
+      "quietWindow": "December (Annual Shutdown)"
+    }
+  },
+  "DEFAULTS": {
+    "rent": 50,
+    "ctSqm": 3000,
+    "jhbSqm": 10000,
+    "sublet": 85,
+    "recovery": 35,
+    "ctWaste": 40,
+    "jhbWaste": 45
+  }
+}

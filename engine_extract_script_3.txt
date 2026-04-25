@@ -1,0 +1,55 @@
+
+    (function(){
+        const PER_PAGE = 25;
+        let page_slide_optimal = 1;
+        let filtered_slide_optimal = [];
+
+        function getRows() {
+            return Array.from(document.querySelectorAll('#tbody_slide_optimal tr'));
+        }
+
+        function render_slide_optimal() {
+            const rows = filtered_slide_optimal.length ? filtered_slide_optimal : getRows();
+            const total = rows.length;
+            const pages = Math.max(1, Math.ceil(total / PER_PAGE));
+            if (page_slide_optimal > pages) page_slide_optimal = pages;
+            const start = (page_slide_optimal - 1) * PER_PAGE;
+            const end   = start + PER_PAGE;
+            getRows().forEach(r => r.style.display = 'none');
+            rows.slice(start, end).forEach((r, i) => {
+                r.style.display = '';
+                r.style.background = i % 2 === 0 ? '#fff' : '#f8fafb';
+            });
+            document.getElementById('pageinfo_slide_optimal').innerText =
+                `Page ${page_slide_optimal} / ${pages}`;
+            document.getElementById('rowcount_slide_optimal').innerText =
+                `${total.toLocaleString()} rows`;
+        }
+
+        window.filterTable_slide_optimal = function() {
+            const q = document.getElementById('search_slide_optimal').value.toLowerCase();
+            filtered_slide_optimal = q
+                ? getRows().filter(r => r.dataset.raw.includes(q))
+                : [];
+            page_slide_optimal = 1;
+            render_slide_optimal();
+        };
+
+        window.changePage_slide_optimal = function(dir) {
+            const rows = filtered_slide_optimal.length ? filtered_slide_optimal : getRows();
+            const pages = Math.max(1, Math.ceil(rows.length / PER_PAGE));
+            page_slide_optimal = Math.min(pages, Math.max(1, page_slide_optimal + dir));
+            render_slide_optimal();
+        };
+
+        // Style header cells
+        document.querySelectorAll('#tbl_slide_optimal thead th').forEach(th => {
+            th.style.cssText = 'padding:9px 11px;font-size:9.5px;font-weight:800;letter-spacing:0.5px;white-space:nowrap;';
+        });
+        document.querySelectorAll('#tbl_slide_optimal td').forEach(td => {
+            td.style.cssText = 'padding:6px 11px;border-bottom:1px solid #f3f4f6;white-space:nowrap;color:#1a1a1a;';
+        });
+
+        render_slide_optimal();
+    })();
+    

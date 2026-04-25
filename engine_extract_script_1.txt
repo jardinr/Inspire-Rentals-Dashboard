@@ -1,0 +1,55 @@
+
+    (function(){
+        const PER_PAGE = 25;
+        let page_slide_liquidation_jhb = 1;
+        let filtered_slide_liquidation_jhb = [];
+
+        function getRows() {
+            return Array.from(document.querySelectorAll('#tbody_slide_liquidation_jhb tr'));
+        }
+
+        function render_slide_liquidation_jhb() {
+            const rows = filtered_slide_liquidation_jhb.length ? filtered_slide_liquidation_jhb : getRows();
+            const total = rows.length;
+            const pages = Math.max(1, Math.ceil(total / PER_PAGE));
+            if (page_slide_liquidation_jhb > pages) page_slide_liquidation_jhb = pages;
+            const start = (page_slide_liquidation_jhb - 1) * PER_PAGE;
+            const end   = start + PER_PAGE;
+            getRows().forEach(r => r.style.display = 'none');
+            rows.slice(start, end).forEach((r, i) => {
+                r.style.display = '';
+                r.style.background = i % 2 === 0 ? '#fff' : '#f8fafb';
+            });
+            document.getElementById('pageinfo_slide_liquidation_jhb').innerText =
+                `Page ${page_slide_liquidation_jhb} / ${pages}`;
+            document.getElementById('rowcount_slide_liquidation_jhb').innerText =
+                `${total.toLocaleString()} rows`;
+        }
+
+        window.filterTable_slide_liquidation_jhb = function() {
+            const q = document.getElementById('search_slide_liquidation_jhb').value.toLowerCase();
+            filtered_slide_liquidation_jhb = q
+                ? getRows().filter(r => r.dataset.raw.includes(q))
+                : [];
+            page_slide_liquidation_jhb = 1;
+            render_slide_liquidation_jhb();
+        };
+
+        window.changePage_slide_liquidation_jhb = function(dir) {
+            const rows = filtered_slide_liquidation_jhb.length ? filtered_slide_liquidation_jhb : getRows();
+            const pages = Math.max(1, Math.ceil(rows.length / PER_PAGE));
+            page_slide_liquidation_jhb = Math.min(pages, Math.max(1, page_slide_liquidation_jhb + dir));
+            render_slide_liquidation_jhb();
+        };
+
+        // Style header cells
+        document.querySelectorAll('#tbl_slide_liquidation_jhb thead th').forEach(th => {
+            th.style.cssText = 'padding:9px 11px;font-size:9.5px;font-weight:800;letter-spacing:0.5px;white-space:nowrap;';
+        });
+        document.querySelectorAll('#tbl_slide_liquidation_jhb td').forEach(td => {
+            td.style.cssText = 'padding:6px 11px;border-bottom:1px solid #f3f4f6;white-space:nowrap;color:#1a1a1a;';
+        });
+
+        render_slide_liquidation_jhb();
+    })();
+    

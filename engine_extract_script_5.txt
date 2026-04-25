@@ -1,0 +1,120 @@
+
+    // ── BASE CONSTANTS — sourced from liquidation_targets_v1.csv at R50/m²/pm ──
+    // Formula: estimated_area_m2 × R50 × 12 summed across all flagged items
+    const BASE_RATE      = 50;      // R/m²/pm used in analyze_stock.py
+    const CT_BASE_WASTE  = 59.32;   // R million/yr CT  @ R50/m²/pm
+    const JHB_BASE_WASTE = 90.36;   // R million/yr JHB @ R50/m²/pm
+
+    // ── SLIDE STATE ───────────────────────────────────────────────────
+    let currentSlide = 0;
+    const slides     = document.querySelectorAll('.slide');
+    const TOTAL      = slides.length;
+    const progress   = document.getElementById('progress');
+    const slideLabel = document.getElementById('slideLabel');
+
+    function updateSlide() {
+        slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide));
+        const pct = ((currentSlide + 1) / TOTAL) * 100;
+        progress.style.width = pct + '%';
+        slideLabel.innerText = 'Slide ' + (currentSlide + 1) + ' / ' + TOTAL;
+        document.getElementById('btnBack').style.visibility = currentSlide === 0         ? 'hidden' : 'visible';
+        document.getElementById('btnNext').style.visibility = currentSlide === TOTAL - 1 ? 'hidden' : 'visible';
+    }
+
+    function nextSlide() { if (currentSlide < TOTAL - 1) { currentSlide++; updateSlide(); } }
+    function prevSlide() { if (currentSlide > 0)         { currentSlide--; updateSlide(); } }
+
+    // Helper: format to 1dp, trim trailing .0
+    function fmt(v) { return v % 1 === 0 ? v.toFixed(0) : v.toFixed(1); }
+
+    // ── MASTER RECALCULATION ─────────────────────────────────────────
+    // All waste figures scale linearly from the base CSV values at R50/m²/pm.
+    // Changing the rent rate rescales every financial figure on every slide.
+    function recalculateAll() {
+        const rentRate    = parseFloat(document.getElementById('rentInput').value)    || BASE_RATE;
+        const subletRate  = parseFloat(document.getElementById('subletInput').value)  || 85;
+        const recoveryPct = parseFloat(document.getElementById('recoveryInput').value)|| 35;
+
+        // Scale waste figures by rent rate ratio
+        const scaleFactor  = rentRate / BASE_RATE;
+        const ctWaste      = CT_BASE_WASTE  * scaleFactor;   // R million
+        const jhbWaste     = JHB_BASE_WASTE * scaleFactor;   // R million
+        const totalWaste   = ctWaste + jhbWaste;             // R million
+
+        // Phase targets: Phase 1 = CT total, Phase 2 = 60% JHB, Phase 3 = 40% JHB
+        const phase1 = ctWaste;
+        const phase2 = jhbWaste * 0.60;
+        const phase3 = jhbWaste * 0.40;
+
+        // Cash recovery (liquidation sales)
+        const cashRecovery = totalWaste * recoveryPct / 100;
+
+        // Sub-let opportunity: CT 600m² avg free, JHB 800m² avg free
+        const ctSubletAnnual  = Math.round(600 * subletRate * 12);
+        const jhbSubletAnnual = Math.round(800 * subletRate * 12);
+
+        // ── UPDATE EVERY DISPLAY ──────────────────────────────────────
+        // Slide 1 hero
+        const el = id => document.getElementById(id);
+        if (el('totalWasteHero'))    el('totalWasteHero').innerText    = fmt(totalWaste);
+
+        // Slide 2 health strip
+        if (el('totalWasteStrip'))   el('totalWasteStrip').innerText   = fmt(totalWaste);
+
+        // Slide 5 — Cape Town
+        if (el('ctRateDisplay'))     el('ctRateDisplay').innerText     = rentRate;
+        if (el('ctWasteSub'))        el('ctWasteSub').innerText        = fmt(ctWaste);
+        if (el('ctWasteDisplay'))    el('ctWasteDisplay').innerText    = fmt(ctWaste);
+
+        // Slide 6 — JHB
+        if (el('jhbRateDisplay'))    el('jhbRateDisplay').innerText    = rentRate;
+        if (el('jhbWasteSub'))       el('jhbWasteSub').innerText       = fmt(jhbWaste);
+        if (el('jhbWasteDisplay'))   el('jhbWasteDisplay').innerText   = fmt(jhbWaste);
+
+        // Slide 7 — Roadmap
+        if (el('roadmapRateDisplay')) el('roadmapRateDisplay').innerText = rentRate;
+        if (el('totalWasteRoadmap')) el('totalWasteRoadmap').innerText  = fmt(totalWaste);
+        if (el('totalWasteSummary')) el('totalWasteSummary').innerText  = fmt(totalWaste);
+        if (el('phase1Target'))      el('phase1Target').innerText       = fmt(phase1);
+        if (el('phase2Target'))      el('phase2Target').innerText       = fmt(phase2);
+        if (el('phase3Target'))      el('phase3Target').innerText       = fmt(phase3);
+        if (el('totalWasteFinal'))   el('totalWasteFinal').innerText    = fmt(totalWaste);
+        if (el('cashRecoveryDisplay')) el('cashRecoveryDisplay').innerText = fmt(cashRecovery);
+        if (el('recoveryPct'))       el('recoveryPct').innerText        = recoveryPct;
+
+        // Slide 4 — sub-let displays
+        document.querySelectorAll('.ct-sublet-display').forEach(e =>
+            e.innerText = (ctSubletAnnual / 1000).toFixed(0) + 'K');
+        document.querySelectorAll('.jhb-sublet-display').forEach(e =>
+            e.innerText = (jhbSubletAnnual / 1000).toFixed(0) + 'K');
+    }
+
+    function recalcPM() {
+        const pm = parseFloat(document.getElementById('pmInput').value) || 0;
+        const fmtPM = pm.toLocaleString('en-ZA');
+        document.getElementById('pmBudgetDisplay').innerText = fmtPM;
+        // Both total displays
+        const pmTotal = (pm * 3).toLocaleString('en-ZA');
+        document.getElementById('pmTotalDisplay').innerText  = Math.round(pm * 3 / 1000);
+        document.getElementById('pmTotalDisplay2').innerText = pmTotal;
+    }
+
+    // ── KEYBOARD NAV ─────────────────────────────────────────────────
+    document.addEventListener('keydown', e => {
+        if (e.key === 'ArrowRight') nextSlide();
+        if (e.key === 'ArrowLeft')  prevSlide();
+        if (e.key === 'Escape')     document.getElementById('ep').classList.remove('show');
+    });
+
+    // Close engine panel on outside click
+    document.addEventListener('click', e => {
+        const ep = document.getElementById('ep');
+        if (ep.classList.contains('show') && !ep.contains(e.target) && !e.target.closest('.engine-toggle')) {
+            ep.classList.remove('show');
+        }
+    });
+
+    // ── INIT ─────────────────────────────────────────────────────────
+    recalculateAll();
+    recalcPM();
+    updateSlide();   // called last so Back/Next visibility is correct from slide 1

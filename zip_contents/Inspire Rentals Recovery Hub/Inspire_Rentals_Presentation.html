@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Integrated Strategic Recovery | Inspire Rentals</title>
+    <meta name="description" content="Inspire Rentals Operational Recovery Strategy — Addressing R149.7M in annual rental cost waste across Cape Town and Johannesburg facilities.">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --teal:       #008B9C;
+            --teal-dark:  #005F6B;
+            --teal-light: #00A3B5;
+            --mint:       #D1FAE5;
+            --charcoal:   #1a1a1a;
+            --grey:       #666666;
+            --light-grey: #F5F7F8;
+            --white:      #FFFFFF;
+            --danger:     #EF4444;
+            --success:    #10B981;
+            --gold:       #F59E0B;
+            --amber:      #FFFBEB;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Montserrat',sans-serif; background:var(--white); color:var(--charcoal); overflow:hidden; height:100vh; width:100vw; }
+
+        /* ── TOP NAV ───────────────────────────────────────────────── */
+        .top-nav { position:fixed; top:0; left:0; width:100%; height:58px; background:rgba(255,255,255,0.97); backdrop-filter:blur(20px); display:flex; align-items:center; justify-content:space-between; padding:0 36px; z-index:2000; border-bottom:2px solid var(--teal); }
+        .logo-area { font-weight:800; color:var(--teal); letter-spacing:1px; font-size:12px; }
+        .nav-right { display:flex; align-items:center; gap:18px; }
+        .data-links { display:flex; gap:8px; }
+        .data-links a { text-decoration:none; font-size:9.5px; font-weight:700; color:var(--grey); text-transform:uppercase; display:flex; align-items:center; gap:4px; border:1px solid #ddd; padding:5px 9px; border-radius:6px; transition:0.25s; white-space:nowrap; }
+        .data-links a:hover { background:var(--teal); color:white; border-color:var(--teal); }
+
+        /* ── ENGINE PANEL ──────────────────────────────────────────── */
+        .engine-toggle { position:relative; display:flex; align-items:center; }
+        .engine-panel { background:rgba(10,20,25,0.97); color:white; padding:20px; border-radius:12px; display:none; position:absolute; top:46px; right:0; width:290px; box-shadow:0 20px 50px rgba(0,0,0,0.5); border:1px solid var(--teal-light); z-index:3000; }
+        .engine-panel.show { display:block; }
+        .engine-label { font-size:10px; text-transform:uppercase; font-weight:800; color:var(--teal-light); letter-spacing:1.5px; }
+        .engine-panel input { width:100%; padding:10px; margin-top:7px; margin-bottom:5px; background:#0d2026; border:1px solid rgba(0,163,181,0.4); color:#6EE7B7; border-radius:6px; font-weight:800; font-size:17px; text-align:right; }
+        .engine-panel input:focus { outline:none; border-color:var(--teal-light); box-shadow:0 0 0 2px rgba(0,163,181,0.2); }
+        .engine-hint { font-size:10.5px; color:rgba(255,255,255,0.72); line-height:1.65; margin-top:5px; margin-bottom:2px; }
+        .engine-divider { border:none; border-top:1px solid rgba(255,255,255,0.1); margin:10px 0 8px; }
+        .engine-btn { background:var(--teal); color:white; border:none; padding:7px 14px; border-radius:8px; font-size:9.5px; cursor:pointer; font-weight:800; text-transform:uppercase; letter-spacing:1px; white-space:nowrap; }
+
+        /* ── NAV BUTTONS ───────────────────────────────────────────── */
+        .nav-hub { position:fixed; bottom:52px; right:36px; display:flex; gap:8px; z-index:1500; align-items:center; }
+        .nav-hub button { background:var(--white); border:1px solid var(--teal); color:var(--teal); padding:5px 14px; border-radius:100px; cursor:pointer; font-size:9.5px; font-weight:800; transition:all 0.25s; text-transform:uppercase; letter-spacing:1px; box-shadow:0 2px 8px rgba(0,0,0,0.07); }
+        .nav-hub button:hover { background:var(--teal); color:var(--white); }
+
+        /* ── BOTTOM BAND ───────────────────────────────────────────── */
+        .bottom-band { position:fixed; bottom:0; left:0; width:100%; height:44px; background:var(--teal); display:flex; align-items:center; justify-content:space-between; padding:0 36px; z-index:1400; }
+        .band-text { color:white; font-size:9.5px; font-weight:700; text-transform:uppercase; letter-spacing:2.5px; opacity:0.85; }
+        .progress-bar { position:absolute; top:0; left:0; height:3px; background:white; transition:width 0.4s ease; opacity:0.5; }
+
+        /* ── SLIDES ────────────────────────────────────────────────── */
+        .deck { width:100%; height:100%; position:relative; }
+        .slide { display:none; width:100vw; height:100vh; position:absolute; top:0; left:0; padding:66px 56px 50px; animation:sIn 0.45s cubic-bezier(0.23,1,0.32,1); background-size:cover; background-position:center; overflow:hidden; }
+        .slide.active { display:flex; flex-direction:column; justify-content:flex-start; }
+        @keyframes sIn { from { opacity:0; transform:translateX(24px) } to { opacity:1; transform:translateX(0) } }
+
+        /* ── TYPE ──────────────────────────────────────────────────── */
+        .slide-label { font-size:9.5px; font-weight:800; letter-spacing:4px; text-transform:uppercase; color:var(--teal); margin-bottom:5px; }
+        .slide-title { font-family:'Playfair Display',serif; font-size:26px; font-weight:700; line-height:1.1; margin-bottom:7px; color:var(--charcoal); }
+        .slide-sub { font-size:12px; color:var(--grey); margin-bottom:10px; max-width:900px; line-height:1.5; }
+
+        /* ── COVER ─────────────────────────────────────────────────── */
+        .cover-bg { position:absolute; top:0; left:0; width:100%; height:100%; display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:0; }
+        .cover-bg-img { width:100%; height:100%; object-fit:cover; filter:brightness(0.45) saturate(0.7); }
+        .cover-overlay { position:absolute; top:0; left:0; width:100%; height:100%; background:linear-gradient(135deg,rgba(0,0,0,0.92) 0%,rgba(0,95,107,0.72) 55%,rgba(0,0,0,0.55) 100%); z-index:1; }
+        .cover-content { position:relative; z-index:2; height:100%; display:flex; flex-direction:column; justify-content:center; }
+
+        /* ── STOCK GRID ────────────────────────────────────────────── */
+        .stock-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:9px; margin-top:7px; }
+        .stock-card { border-radius:10px; overflow:hidden; background:white; box-shadow:0 4px 15px rgba(0,0,0,0.07); border:1px solid #eee; transition:0.25s; }
+        .stock-card:hover { transform:translateY(-3px); box-shadow:0 10px 25px rgba(0,0,0,0.12); }
+        .stock-card img { width:100%; height:95px; object-fit:cover; }
+        .stock-card-info { padding:6px 9px; }
+        .stock-card-name { font-size:8.5px; font-weight:700; color:var(--charcoal); margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .stock-card-badge { display:inline-block; font-size:7.5px; font-weight:800; padding:1px 5px; border-radius:100px; }
+        .badge-dead { background:rgba(239,68,68,0.1); color:var(--danger); }
+        .badge-under { background:rgba(245,158,11,0.12); color:var(--gold); }
+
+        /* ── FACILITY ──────────────────────────────────────────────── */
+        .facility-grid { display:grid; grid-template-columns:1fr 1.1fr; gap:18px; margin-top:6px; }
+        .map-frame { border-radius:12px; overflow:hidden; height:265px; position:relative; border:1px solid #ddd; box-shadow:0 8px 20px rgba(0,0,0,0.07); }
+        .map-frame img { width:100%; height:100%; object-fit:cover; }
+        .map-link-btn { position:absolute; bottom:12px; right:12px; background:var(--teal); color:white; padding:6px 12px; border-radius:6px; text-decoration:none; font-weight:700; font-size:9.5px; z-index:10; box-shadow:0 5px 15px rgba(0,139,156,0.3); }
+
+        .stats-box { background:white; border-radius:10px; padding:13px 15px; margin-bottom:10px; box-shadow:0 3px 12px rgba(0,0,0,0.05); border-left:4px solid var(--teal); }
+        .metric-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; }
+        .metric-val { font-size:22px; font-weight:900; color:var(--teal); }
+        .metric-label { font-size:9.5px; text-transform:uppercase; font-weight:700; color:var(--grey); letter-spacing:1px; }
+
+        /* ── TIMELINE ──────────────────────────────────────────────── */
+        .timeline { display:flex; gap:13px; margin-top:10px; }
+        .month-card { flex:1; background:white; border-radius:12px; padding:15px; border-top:4px solid var(--teal); box-shadow:0 4px 14px rgba(0,0,0,0.06); transition:0.25s; }
+        .month-card:hover { transform:translateY(-3px); border-color:var(--success); }
+        .month-name { font-size:10px; font-weight:800; margin-bottom:6px; color:var(--teal); text-transform:uppercase; letter-spacing:2px; }
+        .month-task { font-size:11px; line-height:1.55; color:var(--grey); margin-bottom:10px; }
+        .month-target { font-size:17px; font-weight:900; color:var(--charcoal); }
+
+        /* ── PM / ACCOUNTABILITY ───────────────────────────────────── */
+        .two-col { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:8px; }
+        .info-card { background:white; border-radius:12px; padding:15px; box-shadow:0 4px 14px rgba(0,0,0,0.05); }
+
+        /* ── HEALTH STRIP ──────────────────────────────────────────── */
+        .health-strip { display:flex; gap:10px; margin-bottom:10px; }
+        .health-pill { flex:1; border-radius:8px; padding:10px 12px; text-align:center; }
+        .hp-healthy { background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.3); }
+        .hp-under   { background:rgba(245,158,11,0.1);  border:1px solid rgba(245,158,11,0.3); }
+        .hp-dead    { background:rgba(239,68,68,0.1);   border:1px solid rgba(239,68,68,0.3); }
+        .hp-val     { font-size:20px; font-weight:900; }
+        .hp-lbl     { font-size:8.5px; font-weight:700; text-transform:uppercase; letter-spacing:1px; margin-top:2px; }
+    </style>
+</head>
+<body>
+
+<!-- ── TOP NAV ──────────────────────────────────────────────────────── -->
+<div class="top-nav">
+    <div class="logo-area">INSPIRE RENTALS &nbsp;|&nbsp; STRATEGIC RECOVERY HUB</div>
+    <div class="nav-right">
+        <div class="data-links">
+            <a href="Inspire Inv Audit Margins/Inspire_Inventory_Audit_Margins_formatted.xlsx" download title="Full margin analysis per SKU">&#128202; Audit Margins</a>
+            <a href="Inspire Inv Audit Margins/liquidation_targets_v1_formatted.xlsx" download title="6,128 flagged items ready for clearance">&#128196; Liquidation List</a>
+            <a href="Inspire Inv Audit Margins/stock_analysis_full_results_formatted.xlsx" download title="Complete SOH, revenue and rent analysis">&#128202; Full Analysis</a>
+            <a href="Inspire Inv Audit Margins/inspire_optimal_soh_report_formatted.xlsx" download title="Optimal stock holding per category">&#128196; Optimal SOH</a>
+        </div>
+        <!-- ENGINE VARIABLES -->
+        <div class="engine-toggle">
+            <button class="engine-btn" onclick="document.getElementById('ep').classList.toggle('show')">&#9881; Variables</button>
+            <div id="ep" class="engine-panel">
+                <div class="engine-label">Warehouse Rent Rate (R/m²/pm)</div>
+                <input type="number" id="rentInput" value="50" step="5" min="20" onchange="recalculateAll()">
+                <div class="engine-hint" style="margin-bottom:8px;">Base rate used in analysis: R50/m²/pm. Change to your actual lease rate to rescale all figures.</div>
+                <div class="engine-label">Sub-let Rate (R/m²/pm)</div>
+                <input type="number" id="subletInput" value="85" step="5" onchange="recalculateAll()">
+                <div class="engine-label" style="margin-top:10px;">PM Budget (R/month)</div>
+                <input type="number" id="pmInput" value="110000" step="5000" onchange="recalcPM()">
+                <div class="engine-label" style="margin-top:10px;">Liquidation Recovery %</div>
+                <input type="number" id="recoveryInput" value="35" min="5" max="80" onchange="recalculateAll()">
+                <div class="engine-hint">All figures scale proportionally. Values propagate across all slides instantly.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── BOTTOM BAND ───────────────────────────────────────────────────── -->
+<div class="bottom-band">
+    <div class="band-text">Inspire Rentals &nbsp;|&nbsp; Operational Recovery Strategy &nbsp;|&nbsp; Confidential</div>
+    <div class="band-text" id="slideLabel">Slide 1 / 8</div>
+    <div class="progress-bar" id="progress"></div>
+</div>
+
+<!-- ── NAV BUTTONS ──────────────────────────────────────────────────── -->
+<div class="nav-hub">
+    <button id="btnBack" onclick="prevSlide()">&#8592; Back</button>
+    <button id="btnNext" onclick="nextSlide()">Next &#8594;</button>
+</div>
+
+<div class="deck" id="deck">
+
+<!-- ══════════════════════════════════════════════════════════════════
+     SLIDE 1 — COVER
+════════════════════════════════════════════════════════════════════ -->
+<div class="slide active" style="padding:72px 66px 96px;">
+    <div class="cover-bg">
+        <!-- Event chairs / lounge / bar / dining table scenes -->
+        <img src="https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=600&q=80" class="cover-bg-img" alt="Stacked event chairs">
+        <img src="https://images.unsplash.com/photo-1572116469696-31de0f17cc34?auto=format&fit=crop&w=600&q=80" class="cover-bg-img" alt="Event bar counter">
+        <img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=600&q=80" class="cover-bg-img" alt="Lounge furniture">
+        <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=600&q=80" class="cover-bg-img" alt="Event dining tables">
+    </div>
+    <div class="cover-overlay"></div>
+    <div class="cover-content">
+        <div class="slide-label" style="color:var(--teal-light);letter-spacing:10px;">Operational Mandate</div>
+        <h1 class="slide-title" style="color:white;font-size:62px;margin-bottom:16px;" contenteditable="true">Operational Recovery Strategy</h1>
+        <p class="slide-sub" style="color:rgba(255,255,255,0.88);font-size:18px;">
+            <strong>R<span id="totalWasteHero">149.7</span>M</strong> in annual rent cost allocated to flagged dead &amp; underperforming stock across <strong>Cape Town</strong> and <strong>Johannesburg</strong> facilities.
+        </p>
+
+        <!-- Live inventory health summary -->
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px;max-width:780px;">
+            <div style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:10px;padding:12px;text-align:center;backdrop-filter:blur(6px);">
+                <div style="font-size:28px;font-weight:900;color:white;">7,274</div>
+                <div style="font-size:8.5px;font-weight:700;color:rgba(255,255,255,0.65);text-transform:uppercase;letter-spacing:1px;margin-top:2px;">SKU-Store Lines</div>
+            </div>
+            <div style="background:rgba(16,185,129,0.2);border:1px solid rgba(16,185,129,0.35);border-radius:10px;padding:12px;text-align:center;">
+                <div style="font-size:28px;font-weight:900;color:#6EE7B7;">1,146</div>
+                <div style="font-size:8.5px;font-weight:700;color:rgba(255,255,255,0.65);text-transform:uppercase;letter-spacing:1px;margin-top:2px;">Healthy</div>
+            </div>
+            <div style="background:rgba(245,158,11,0.2);border:1px solid rgba(245,158,11,0.35);border-radius:10px;padding:12px;text-align:center;">
+                <div style="font-size:28px;font-weight:900;color:#FCD34D;">4,846</div>
+                <div style="font-size:8.5px;font-weight:700;color:rgba(255,255,255,0.65);text-transform:uppercase;letter-spacing:1px;margin-top:2px;">Underperforming</div>
+            </div>
+            <div style="background:rgba(239,68,68,0.2);border:1px solid rgba(239,68,68,0.35);border-radius:10px;padding:12px;text-align:center;">
+                <div style="font-size:28px;font-weight:900;color:#FCA5A5;">1,282</div>
+                <div style="font-size:8.5px;font-weight:700;color:rgba(255,255,255,0.65);text-transform:uppercase;letter-spacing:1px;margin-top:2px;">Dead Stock</div>
+            </div>
+        </div>
+
+        <div style="display:flex;gap:14px;margin-top:24px;">
+            <button onclick="nextSlide()" style="background:var(--teal);color:white;border:none;padding:14px 32px;border-radius:100px;font-size:12px;font-weight:800;cursor:pointer;letter-spacing:1px;">View Execution Plan &#8594;</button>
+            <a href="Inspire Inv Audit Margins/liquidation_targets_v1_formatted.xlsx" download style="background:transparent;color:white;border:1px solid rgba(255,255,255,0.4);padding:14px 32px;border-radius:100px;font-size:12px;font-weight:800;cursor:pointer;letter-spacing:1px;text-decoration:none;display:flex;align-items:center;">&#8595; Download Full Dataset</a>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     SLIDE 2 — TOP 20 DEAD STOCK (items 1–10)
+════════════════════════════════════════════════════════════════════ -->
+<div class="slide" style="background:var(--light-grey);">
+    <div class="slide-label">Inventory Audit — Highest Cost Dead &amp; Underperforming Stock</div>
+    <h2 class="slide-title">Top 20 Flagged SKUs — Part 1 of 2</h2>
+    <p class="slide-sub">Ranked by annual rent cost. Sourced directly from <em>liquidation_targets_v1.csv</em> — 6,128 flagged line items across CT &amp; JHB.</p>
+
+    <!-- Health strip -->
+    <div class="health-strip">
+        <div class="health-pill hp-healthy"><div class="hp-val" style="color:var(--success);">1,146</div><div class="hp-lbl" style="color:var(--success);">Healthy SKUs</div></div>
+        <div class="health-pill hp-under"><div class="hp-val" style="color:var(--gold);">4,846</div><div class="hp-lbl" style="color:var(--gold);">Underperforming</div></div>
+        <div class="health-pill hp-dead"><div class="hp-val" style="color:var(--danger);">1,282</div><div class="hp-lbl" style="color:var(--danger);">Dead Stock</div></div>
+        <div class="health-pill" style="background:rgba(0,139,156,0.08);border:1px solid rgba(0,139,156,0.25);"><div class="hp-val" style="color:var(--teal);">R<span id="totalWasteStrip">149.7</span>M</div><div class="hp-lbl" style="color:var(--teal);">Annual Rent Waste</div></div>
+    </div>
+
+    <div class="stock-grid">
+        <!-- 1 -->
+        <div class="stock-card">
+            <img src="https://images.unsplash.com/photo-1503602642458-232111445657?auto=format&fit=crop&w=400&h=160&q=80" alt="Conference Chair Silver Grey">
+            <div class="stock-card-info"><div class="stock-card-name">Conference Chair — Silver Grey</div><div class="stock-card-badge badge-under">R3.8M/yr &nbsp;·&nbsp; JHB 6,996u</div></div>
+        </div>
+        <!-- 2 -->
+        <div class="stock-card">
+            <img src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?auto=format&fit=crop&w=400&h=160&q=80" alt="Conference Chair Silver Grey CT">
+            <div class="stock-card-info"><div class="stock-card-name">Conference Chair — Silver Grey CT</div><div class="stock-card-badge badge-under">R1.7M/yr &nbsp;·&nbsp; CT 5,668u</div></div>
+        </div>
+        <!-- 3 -->
+        <div class="stock-card">
+            <img src="https://images.unsplash.com/photo-1570222094114-d054a817e56b?auto=format&fit=crop&w=400&h=160&q=80" alt="Stella Cafe Chair White JHB">
+            <div class="stock-card-info"><div class="stock-card-name">Stella Café Chair — White</div><div class="stock-card-badge badge-under">R1.18M/yr &nbsp;·&nbsp; JHB 6,286u</div></div>
+        </div>
+        <!-- 4 -->
+        <div class="stock-card">
+            <img src="https://images.unsplash.com/photo-1503602642458-232111445657?auto=format&fit=crop&w=400&h=160&q=80" alt="Conference Chair Black CT">
+            <div class="stock-card-info"><div class="stock-card-name">Conference Chair — Black CT</div><div class="stock-card-badge badge-under">R1.41M/yr &nbsp;·&nbsp; CT 4,710u</div></div>
+        </div>
+        <!-- 5 -->
+        <div class="stock-card">
+            <img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=400&h=160&q=80" alt="Dining Chair Cushion White">
+            <div class="stock-card-info"><div class="stock-card-name">Dining Chair Cushion — White</div><div class="stock-card-badge badge-under">R1.03M/yr &nbsp;·&nbsp; JHB 3,233u</div></div>
+        </div>
+        <!-- 6 -->
+        <div class="stock-card">
+            <img src="https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?auto=format&fit=crop&w=400&h=160&q=80" alt="Xavier Barstool White">
+            <div class="stock-card-info"><div class="stock-card-name">Xavier Barstool — White</div><div class="stock-card-badge badge-under">R362K/yr &nbsp;·&nbsp; JHB 1,933u</div></div>
+        </div>
+        <!-- 7 -->
+        <div class="stock-card">
+            <img src="https://images.unsplash.com/photo-1517705008128-361805f42e86?auto=format&fit=crop&w=400&h=160&q=80" alt="Dior Dining Chair Transparent">
+            <div class="stock-card-info"><div class="stock-card-name">Dior Dining Chair — Transparent</div><div class="stock-card-badge badge-under">R317K/yr &nbsp;·&nbsp; JHB 1,690u</div></div>
+        </div>
+        <!-- 8 -->
+        <div class="stock-card">
+            <img src="https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=400&h=160&q=80" alt="Wimbledon Cafe Chair JHB">
+            <div class="stock-card-info"><div class="stock-card-name">Wimbledon Café Chair — White</div><div class="stock-card-badge badge-under">R262K/yr &nbsp;·&nbsp; JHB 1,395u</div></div>
+        </div>
+        <!-- 9 -->
+        <div class="stock-card">
+            <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=400&h=160&q=80" alt="Ghost Side Chair Transparent JHB">
+            <div class="stock-card-info"><div class="stock-card-name">Ghost Side Chair — Transparent</div><div class="stock-card-badge badge-under">R263K/yr &nbsp;·&nbsp; JHB 1,402u</div></div>
+        </div>
+        <!-- 10 -->
+        <div class="stock-card">
+            <img src="https://images.unsplash.com/photo-1581539250439-c96689b516dd?auto=format&fit=crop&w=400&h=160&q=80" alt="Stella Cafe Chair Charcoal JHB">
+            <div class="stock-card-info"><div class="stock-card-name">Stella Café Chair — Charcoal</div><div class="stock-card-badge badge-under">R331K/yr &nbsp;·&nbsp; JHB 1,768u</div></div>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     SLIDE 3 — TOP 20 DEAD STOCK (items 11–20)
+════════════════════════════════════════════════════════════════════ -->
+<div class="slide" style="background:var(--light-grey);">
+    <div class="slide-label">Inventory Audit — Highest Cost Dead &amp; Underperforming Stock</div>
+    <h2 class="slide-title">Top 20 Flagged SKUs — Part 2 of 2</h2>
+    <p class="slide-sub">Continued. All figures confirmed from CSV data. Download the <em>Liquidation List</em> Excel file for full 6,128-item detail including per-unit margin and recommended reserve price.</p>
+
+    <div class="health-strip">
+        <div class="health-pill" style="background:rgba(0,139,156,0.08);border:1px solid rgba(0,139,156,0.2);flex:2;">
+            <div class="hp-val" style="color:var(--teal);font-size:14px;">6,128 flagged items &nbsp;·&nbsp; CT: R59.3M/yr wasted &nbsp;·&nbsp; JHB: R90.4M/yr wasted</div>
+            <div class="hp-lbl" style="color:var(--grey);">Annual rent cost allocated to flagged (dead + underperforming) stock</div>
+        </div>
+    </div>
+
+    <div class="stock-grid">
+        <!-- 11 -->
+        <div class="stock-card">
+            <img src="https://images.unsplash.com/photo-1571624436279-b272aff752b5?auto=format&fit=crop&w=400&h=160&q=80" alt="Dior Dining Chair White Dior">
+            <div class="stock-card-info"><div class="stock-card-name">Dior Dining Chair — White</div><div class="stock-card-badge badge-under">R165K/yr &nbsp;·&nbsp; JHB 880u</div></div>
+        </div>
+        <!-- 12 -->
+        <div class="stock-card">
+            <img src="https://images.unsplash.com/photo-1446057032654-9d8885db76c6?auto=format&fit=crop&w=400&h=160&q=80" alt="Xavier Barstool Black CT">
+            <div class="stock-card-info"><div class="stock-card-name">Xavier Barstool — Black CT</div><div class="stock-card-badge badge-under">R92K/yr &nbsp;·&nbsp; CT 490u</div></div>
+        </div>
+        <!-- 13 -->
+        <div class="stock-card">
+            <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=400&h=160&q=80" alt="Cargo Barstool Black JHB">
+            <div class="stock-card-info"><div class="stock-card-name">Cargo Barstool — Black JHB</div><div class="stock-card-badge badge-under">R117K/yr &nbsp;·&nbsp; JHB 625u</div></div>
+        </div>
+        <!-- 14 -->
+        <div class="stock-card">
+            <img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=400&h=160&q=80" alt="Box 1 DIV Arm Chair White CT">
+            <div class="stock-card-info"><div class="stock-card-name">Box Arm Chair — White CT</div><div class="stock-card-badge badge-under">R145K/yr &nbsp;·&nbsp; CT 202u</div></div>
+        </div>
+        <!-- 15 -->
+        <div class="stock-card">
+            <img src="https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?auto=format&fit=crop&w=400&h=160&q=80" alt="Bar Fridge White CT">
+            <div class="stock-card-info"><div class="stock-card-name">Bar Fridge 90L — White CT</div><div class="stock-card-badge badge-under">R168K/yr &nbsp;·&nbsp; CT 280u</div></div>
+        </div>
+        <!-- 16 -->
+        <div class="stock-card">
+            <img src="https://images.unsplash.com/photo-1428908728789-d2de25dbd4e2?auto=format&fit=crop&w=400&h=160&q=80" alt="Melville Dining Table CT">
+            <div class="stock-card-info"><div class="stock-card-name">Melville Dining Table 2.4m</div><div class="stock-card-badge badge-under">R171K/yr &nbsp;·&nbsp; JHB 114u</div></div>
+        </div>
+        <!-- 17 -->
+        <div class="stock-card">
+            <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=400&h=160&q=80" alt="Square LED Cocktail Table CT">
+            <div class="stock-card-info"><div class="stock-card-name">Square LED Cocktail Table</div><div class="stock-card-badge badge-dead">Dead &nbsp;·&nbsp; R33K/yr &nbsp;·&nbsp; CT 110u</div></div>
+        </div>
+        <!-- 18 -->
+        <div class="stock-card">
+            <img src="https://images.unsplash.com/photo-1519710164239-da123dc03ef4?auto=format&fit=crop&w=400&h=160&q=80" alt="Oprah Cocktail Counter White CT">
+            <div class="stock-card-info"><div class="stock-card-name">Oprah Cocktail Counter — White</div><div class="stock-card-badge badge-under">R76K/yr &nbsp;·&nbsp; CT 84u</div></div>
+        </div>
+        <!-- 19 -->
+        <div class="stock-card">
+            <img src="https://images.unsplash.com/photo-1472289065668-ce650ac443d2?auto=format&fit=crop&w=400&h=160&q=80" alt="Birch Decorative Screen JHB">
+            <div class="stock-card-info"><div class="stock-card-name">Birch Decorative Screen — JHB</div><div class="stock-card-badge badge-under">R79K/yr &nbsp;·&nbsp; JHB 66u</div></div>
+        </div>
+        <!-- 20 -->
+        <div class="stock-card">
+            <img src="https://images.unsplash.com/photo-1505843490701-5be5d2b5d73c?auto=format&fit=crop&w=400&h=160&q=80" alt="Jupiter Cafe Table CT">
+            <div class="stock-card-info"><div class="stock-card-name">Jupiter Café Table — Aluminium</div><div class="stock-card-badge badge-under">R203K/yr &nbsp;·&nbsp; CT 282u</div></div>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     SLIDE 4 — SPACE OPTIMISATION
+════════════════════════════════════════════════════════════════════ -->
+<div class="slide" style="background:var(--light-grey);">
+    <div class="slide-label">Inventory Intelligence: Stacking &amp; Space</div>
+    <h2 class="slide-title">Space Optimisation &amp; Ideal Facility Sizing</h2>
+    <p class="slide-sub">Applying category stacking factors to calculate minimum viable footprint for Inspire's active stock in each city after clearance.</p>
+    <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:26px;">
+        <!-- LEFT: stacking table -->
+        <div>
+            <div class="stats-box" style="padding:13px;">
+                <table style="width:100%;border-collapse:collapse;font-size:11px;">
+                    <thead><tr style="border-bottom:2px solid var(--teal);">
+                        <th style="text-align:left;padding:5px 7px;color:var(--teal);font-weight:800;">Category</th>
+                        <th style="text-align:center;padding:5px;color:var(--teal);">Stack Factor</th>
+                        <th style="text-align:right;padding:5px 7px;color:var(--teal);">Space Gain</th>
+                    </tr></thead>
+                    <tbody>
+                        <tr style="border-bottom:1px solid #eee;"><td style="padding:5px 7px;">Chairs (stackable)</td><td style="text-align:center;">10× high</td><td style="text-align:right;color:var(--success);font-weight:700;">90% reduction</td></tr>
+                        <tr style="border-bottom:1px solid #eee;"><td style="padding:5px 7px;">Folding Tables</td><td style="text-align:center;">5× vertical</td><td style="text-align:right;color:var(--success);font-weight:700;">80% reduction</td></tr>
+                        <tr style="border-bottom:1px solid #eee;"><td style="padding:5px 7px;">Bar Stools</td><td style="text-align:center;">4× nested</td><td style="text-align:right;color:var(--success);font-weight:700;">75% reduction</td></tr>
+                        <tr style="border-bottom:1px solid #eee;"><td style="padding:5px 7px;">Table Bases</td><td style="text-align:center;">3×</td><td style="text-align:right;color:var(--success);font-weight:700;">67% reduction</td></tr>
+                        <tr style="border-bottom:1px solid #eee;"><td style="padding:5px 7px;">Sofas / Lounges</td><td style="text-align:center;">1× (fixed)</td><td style="text-align:right;color:var(--grey);">—</td></tr>
+                        <tr><td style="padding:5px 7px;">Ottomans / Props</td><td style="text-align:center;">3× nested</td><td style="text-align:right;color:var(--success);font-weight:700;">67% reduction</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div style="margin-top:11px;border-radius:10px;overflow:hidden;height:148px;position:relative;">
+                <img src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=800&h=250&q=80" style="width:100%;height:100%;object-fit:cover;" alt="Chair stacking warehouse optimisation">
+                <div style="position:absolute;bottom:0;left:0;width:100%;background:rgba(0,95,107,0.88);color:white;padding:7px 11px;font-size:9.5px;font-weight:700;">Example: optimised chair racking — up to 10 units high per dolly, reducing footprint by 90%</div>
+            </div>
+        </div>
+        <!-- RIGHT: ideal sizing -->
+        <div>
+            <div class="info-card" style="margin-bottom:11px;border-left:4px solid var(--teal);">
+                <div style="font-size:10.5px;font-weight:800;text-transform:uppercase;color:var(--teal);margin-bottom:9px;">Ideal Facility Size — Post Clearance</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;">
+                    <div style="background:var(--light-grey);border-radius:8px;padding:11px;">
+                        <div class="metric-label">Cape Town</div>
+                        <div style="font-size:21px;font-weight:900;color:var(--teal);margin:4px 0;">500–700 m²</div>
+                        <div style="font-size:9.5px;color:var(--grey);">Post-liquidation active stock. 20% seasonal buffer included.</div>
+                        <div style="margin-top:7px;font-size:10px;color:var(--success);font-weight:700;">Sub-let saving: R<span class="ct-sublet-display">2,550</span>/m²/yr</div>
+                    </div>
+                    <div style="background:var(--light-grey);border-radius:8px;padding:11px;">
+                        <div class="metric-label">Johannesburg</div>
+                        <div style="font-size:21px;font-weight:900;color:var(--teal);margin:4px 0;">700–900 m²</div>
+                        <div style="font-size:9.5px;color:var(--grey);">Higher-volume hub. Vertical racking system recommended for barstools.</div>
+                        <div style="margin-top:7px;font-size:10px;color:var(--success);font-weight:700;">Sub-let saving: R<span class="jhb-sublet-display">3,570</span>/m²/yr</div>
+                    </div>
+                </div>
+            </div>
+            <div class="info-card" style="border-left:4px solid var(--gold);">
+                <div style="font-size:10.5px;font-weight:800;text-transform:uppercase;color:var(--gold);margin-bottom:7px;">Storage Solution Recommendations</div>
+                <ul style="font-size:11px;color:var(--grey);line-height:1.8;padding-left:14px;">
+                    <li><strong>Chair dollies</strong> — Stack 10 chairs per dolly, move in a single push</li>
+                    <li><strong>Vertical table carts</strong> — Store 10 folding tables upright per cart</li>
+                    <li><strong>Cantilever racking</strong> — Ideal for bar counters &amp; long items</li>
+                    <li><strong>Shelving bays</strong> — Small props, glassware &amp; accessories</li>
+                    <li><strong>Drive-in racking</strong> — Deep storage for ottomans &amp; cushions</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     SLIDE 5 — CAPE TOWN HUB
+════════════════════════════════════════════════════════════════════ -->
+<div class="slide" style="background:var(--light-grey);">
+    <div class="slide-label">Facility Profile: Cape Town</div>
+    <h2 class="slide-title">Hub Recovery: Montague Gardens</h2>
+    <div class="facility-grid">
+        <div>
+            <p class="slide-sub">Identified <strong>R<span id="ctWasteSub">59.3</span>M</strong> in annual rent cost allocated to 156,309 flagged units at <strong>R<span id="ctRateDisplay">50</span>/m²/pm</strong>. Focus: Conference Chairs, Stella Café Chairs, Café Tables and Jupiter Aluminium Tables.</p>
+            <div class="stats-box">
+                <div class="metric-row"><div class="metric-label">Flagged Units — CT</div><div class="metric-val">156,309</div></div>
+                <div class="metric-row" style="margin-top:8px;"><div class="metric-label">Annual Rent Waste — CT</div><div class="metric-val" style="color:var(--danger);">R<span id="ctWasteDisplay">59.3</span>M</div></div>
+                <div class="metric-row" style="margin-top:8px;"><div class="metric-label">Dead Stock Units — CT</div><div class="metric-val" style="color:var(--gold);">78,692</div></div>
+            </div>
+            <div style="background:white;padding:16px;border-radius:12px;font-size:12px;font-weight:600;border-left:5px solid var(--success);box-shadow:0 5px 15px rgba(0,0,0,0.05);" contenteditable="true">
+                Action: Consolidate and tag all CT flagged items. Clear Dead Stock units first. Reclaim footprint for active rental stock or initiate sub-let negotiation with adjacent businesses via Galetti Corporate or Broll SA.
+            </div>
+        </div>
+        <div class="map-frame">
+            <!-- Warehouse/industrial storage context image -->
+            <img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=900&q=80"
+                 alt="Industrial warehouse storage Cape Town Montague Gardens" style="width:100%;height:100%;object-fit:cover;">
+            <a href="https://www.google.com/maps/search/?api=1&query=1+Chain+Avenue,+Montague+Gardens,+Cape+Town" target="_blank" class="map-link-btn">&#128205; Montague Gardens</a>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     SLIDE 6 — JOHANNESBURG HUB
+════════════════════════════════════════════════════════════════════ -->
+<div class="slide" style="background:var(--light-grey);">
+    <div class="slide-label">Facility Profile: Johannesburg</div>
+    <h2 class="slide-title">Hub Recovery: Wynberg North</h2>
+    <div class="facility-grid">
+        <div>
+            <p class="slide-sub"><strong>R<span id="jhbWasteSub">90.4</span>M</strong> annual rent cost across 274,536 flagged units at <strong>R<span id="jhbRateDisplay">50</span>/m²/pm</strong>. Primary categories: Conference Chairs (6,996u), Stella Café Chairs, Xavier Barstools and Dior Dining Chairs.</p>
+            <div class="stats-box">
+                <div class="metric-row"><div class="metric-label">Flagged Units — JHB</div><div class="metric-val">274,536</div></div>
+                <div class="metric-row" style="margin-top:8px;"><div class="metric-label">Annual Rent Waste — JHB</div><div class="metric-val" style="color:var(--danger);">R<span id="jhbWasteDisplay">90.4</span>M</div></div>
+                <div class="metric-row" style="margin-top:8px;"><div class="metric-label">Dead Stock Units — JHB</div><div class="metric-val" style="color:var(--gold);">134,564</div></div>
+            </div>
+            <div style="background:white;padding:16px;border-radius:12px;font-size:12px;font-weight:600;border-left:5px solid var(--success);box-shadow:0 5px 15px rgba(0,0,0,0.05);" contenteditable="true">
+                Action: Exit 5,100+ line items. Evaluate lease for early-exit clause or floor consolidation. Vertical racking for barstools to reduce active-stock footprint by 75% and enable sub-let of freed space.
+            </div>
+        </div>
+        <div class="map-frame">
+            <img src="https://images.unsplash.com/photo-1553413077-190dd305871c?auto=format&fit=crop&w=900&q=80"
+                 alt="Event furniture warehouse Johannesburg Wynberg" style="width:100%;height:100%;object-fit:cover;">
+            <a href="https://www.google.com/maps/search/?api=1&query=17+Andries+Street,+Wynberg,+Sandton" target="_blank" class="map-link-btn">&#128205; Wynberg North</a>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     SLIDE 7 — 3-MONTH EXECUTION ROADMAP
+════════════════════════════════════════════════════════════════════ -->
+<div class="slide">
+    <div class="slide-label">Execution Roadmap: Starting 1 May 2026</div>
+    <h2 class="slide-title">3-Phase National Exit Plan</h2>
+    <p class="slide-sub">Recovery targets based on <strong>R<span id="totalWasteRoadmap">149.7</span>M</strong> total annual rent waste at R<span id="roadmapRateDisplay">50</span>/m²/pm. Cash recovery at <strong><span id="recoveryPct">35</span>%</strong> of replacement value. Adjust via &#9881; Variables.</p>
+
+    <!-- Summary bar -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px;">
+        <div style="background:rgba(0,139,156,0.08);border:1px solid rgba(0,139,156,0.2);border-radius:8px;padding:10px 14px;text-align:center;">
+            <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:var(--grey);letter-spacing:1px;">Total Rent Waste/yr</div>
+            <div style="font-size:20px;font-weight:900;color:var(--teal);">R<span id="totalWasteSummary">149.7</span>M</div>
+        </div>
+        <div style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);border-radius:8px;padding:10px 14px;text-align:center;">
+            <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:var(--grey);letter-spacing:1px;">Cash Recovery Target</div>
+            <div style="font-size:20px;font-weight:900;color:var(--success);">R<span id="cashRecoveryDisplay">52.4</span>M</div>
+        </div>
+        <div style="background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);border-radius:8px;padding:10px 14px;text-align:center;">
+            <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;color:var(--grey);letter-spacing:1px;">PM 3-Month Cost</div>
+            <div style="font-size:20px;font-weight:900;color:var(--gold);">R<span id="pmTotalDisplay">330K</span></div>
+        </div>
+    </div>
+
+    <div class="timeline">
+        <div class="month-card">
+            <div class="month-name">Phase 01 — May</div>
+            <div class="month-task" contenteditable="true">
+                <strong>Floor Audit &amp; Reserve Setting.</strong><br>
+                Physical tagging of all earmarked items at both hubs. Photograph and log against CSV dataset. Set 'firesale' reserves at 30–40% of replacement cost. Initiate private dealer shortlist. Book bulk auction slot with Inspire auction channel. Focus: Dead Stock (CT: 78,692 units, JHB: 134,564 units).
+            </div>
+            <div class="month-target" style="color:var(--teal);">CT Clearance Target: R<span id="phase1Target">59.3</span>M/yr</div>
+        </div>
+        <div class="month-card">
+            <div class="month-name">Phase 02 — June</div>
+            <div class="month-task" contenteditable="true">
+                <strong>Bulk Lot Clearance — JHB.</strong><br>
+                Invite-only dealer day for high-volume lots (Conference Chairs, Xavier Barstools, Dior Chairs). Place online auction lots covering 60% of JHB Dead Stock. Begin floor reclaim — cleared m² immediately sub-let or renegotiated. PM on-site at Wynberg North full time.
+            </div>
+            <div class="month-target" style="color:var(--teal);">JHB Partial Target: R<span id="phase2Target">54.2</span>M/yr</div>
+        </div>
+        <div class="month-card">
+            <div class="month-name">Phase 03 — July</div>
+            <div class="month-task" contenteditable="true">
+                <strong>Facility Exit &amp; Lease Review.</strong><br>
+                Physical removal of all remaining flagged stock. Sub-letting or lease renegotiation finalised. Upload signed agreements to Lease Lab below. Report to management on m² reclaimed vs projected savings. Close PM mandate with full handover pack.
+            </div>
+            <div class="month-target" style="color:var(--teal);">JHB Remaining: R<span id="phase3Target">36.2</span>M/yr</div>
+        </div>
+    </div>
+
+    <div style="margin-top:12px;background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.2);border-radius:8px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:11px;font-weight:700;color:var(--charcoal);">&#10003; Total projected annual saving on full completion:</span>
+        <span style="font-size:18px;font-weight:900;color:var(--success);">R<span id="totalWasteFinal">149.7</span>M / year</span>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     SLIDE 8 — ACCOUNTABILITY & PM
+════════════════════════════════════════════════════════════════════ -->
+<div class="slide">
+    <div class="slide-label">Accountability Mandate</div>
+    <h2 class="slide-title">Execution Partners &amp; PM Budget</h2>
+    <div class="two-col">
+        <!-- LEFT -->
+        <div>
+            <div class="info-card" style="margin-bottom:10px;">
+                <h3 style="font-size:11.5px;font-weight:800;text-transform:uppercase;margin-bottom:9px;color:var(--teal);">Internal First Options</h3>
+                <ul style="font-size:11.5px;color:var(--grey);line-height:1.85;padding-left:15px;">
+                    <li>Assign Store Managers to verify Audit Margins CSV against physical floor</li>
+                    <li>Tag &amp; photograph all Dead Stock items (1,282 flagged line items)</li>
+                    <li>Integrate liquidation status into existing booking system</li>
+                    <li>Schedule weekly floor-space progress reporting</li>
+                    <li>Contact Inspire auction channel for bulk-lot slot booking</li>
+                </ul>
+            </div>
+            <div class="info-card" style="border-left:4px solid var(--success);margin-bottom:10px;">
+                <h3 style="font-size:11px;font-weight:800;text-transform:uppercase;margin-bottom:8px;">SA Commercial Property Partners</h3>
+                <div style="display:flex;gap:7px;flex-wrap:wrap;">
+                    <a href="https://galetti.co.za/" target="_blank" style="background:var(--light-grey);padding:5px 11px;border-radius:6px;text-decoration:none;color:var(--charcoal);font-size:9.5px;font-weight:700;border:1px solid #ddd;">Galetti Corporate</a>
+                    <a href="https://www.broll.com/" target="_blank" style="background:var(--light-grey);padding:5px 11px;border-radius:6px;text-decoration:none;color:var(--charcoal);font-size:9.5px;font-weight:700;border:1px solid #ddd;">Broll SA</a>
+                    <a href="https://www.jll.co.za/" target="_blank" style="background:var(--light-grey);padding:5px 11px;border-radius:6px;text-decoration:none;color:var(--charcoal);font-size:9.5px;font-weight:700;border:1px solid #ddd;">JLL South Africa</a>
+                    <a href="https://www.eris.co.za/" target="_blank" style="background:var(--light-grey);padding:5px 11px;border-radius:6px;text-decoration:none;color:var(--charcoal);font-size:9.5px;font-weight:700;border:1px solid #ddd;">Eris Property</a>
+                </div>
+            </div>
+            <div style="padding:11px;background:rgba(239,68,68,0.04);border-radius:8px;border:1px dashed rgba(239,68,68,0.25);">
+                <p style="font-size:11px;font-weight:800;color:var(--danger);">&#128194; Lease Analysis Lab</p>
+                <p style="font-size:10px;color:var(--grey);margin-top:3px;" contenteditable="true">Upload CT &amp; JHB lease agreements to model sub-let vs. relocate options in detail.</p>
+                <div style="margin-top:7px;border:2px dashed #ccc;border-radius:6px;padding:10px;text-align:center;font-size:10px;color:#aaa;cursor:pointer;" onclick="alert('Lease Analysis Lab: Drop your lease PDF here to activate the sub-let vs. relocate decision model.')">Drag &amp; Drop Lease Documents Here</div>
+            </div>
+        </div>
+        <!-- RIGHT: PM mandate -->
+        <div>
+            <div class="info-card" style="background:var(--amber);border-left:5px solid var(--gold);">
+                <h3 style="font-size:12px;font-weight:800;text-transform:uppercase;color:var(--gold);margin-bottom:9px;">Dedicated Project Manager</h3>
+                <p style="font-size:11.5px;margin-bottom:11px;line-height:1.6;color:var(--grey);" contenteditable="true">
+                    If internal capacity is saturated, appoint a specialist Operational PM to drive the 3-month cycle. Scope: floor-to-digital audit sync, dealer relations, auction logistics, and lease negotiation support.
+                </p>
+                <p style="font-size:11px;font-weight:700;color:var(--charcoal);margin-bottom:7px;">Market rate — specialist PM in South Africa:</p>
+                <div style="background:rgba(0,0,0,0.04);padding:13px;border-radius:10px;">
+                    <div class="metric-label">Monthly Retainer</div>
+                    <div class="metric-val" style="font-size:26px;color:var(--charcoal);">R<span id="pmBudgetDisplay">110,000</span></div>
+                    <p style="font-size:9.5px;color:var(--grey);margin-top:5px;">Covers PM daily rate (R3,500–R5,000/day) &middot; Site visits CT &amp; JHB &middot; Dealer co-ordination &amp; reporting. Adjust in &#9881; Variables panel.</p>
+                    <p style="font-size:10px;font-weight:700;color:var(--charcoal);margin-top:8px;">3-month total: R<span id="pmTotalDisplay2">330,000</span></p>
+                </div>
+                <div style="margin-top:11px;padding:11px;background:rgba(0,139,156,0.05);border-radius:8px;border:1px solid rgba(0,139,156,0.15);">
+                    <p style="font-size:11px;font-weight:800;color:var(--teal);">&#10003; PM Go / No-Go Checklist</p>
+                    <ul style="font-size:11px;color:var(--grey);line-height:1.75;padding-left:13px;margin-top:5px;">
+                        <li>Is CT or JHB capacity above 70% of active stock?</li>
+                        <li>Is current lease within 12 months of expiry?</li>
+                        <li>Can 40%+ of Dead Stock be cleared within 30 days?</li>
+                        <li>Is sub-letting legally permitted under existing lease terms?</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</div><!-- /deck -->
+
+<script>
+    // ── BASE CONSTANTS — sourced from liquidation_targets_v1.csv at R50/m²/pm ──
+    // Formula: estimated_area_m2 × R50 × 12 summed across all flagged items
+    const BASE_RATE      = 50;      // R/m²/pm used in analyze_stock.py
+    const CT_BASE_WASTE  = 59.32;   // R million/yr CT  @ R50/m²/pm
+    const JHB_BASE_WASTE = 90.36;   // R million/yr JHB @ R50/m²/pm
+
+    // ── SLIDE STATE ───────────────────────────────────────────────────
+    let currentSlide = 0;
+    const slides     = document.querySelectorAll('.slide');
+    const TOTAL      = slides.length;
+    const progress   = document.getElementById('progress');
+    const slideLabel = document.getElementById('slideLabel');
+
+    function updateSlide() {
+        slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide));
+        const pct = ((currentSlide + 1) / TOTAL) * 100;
+        progress.style.width = pct + '%';
+        slideLabel.innerText = 'Slide ' + (currentSlide + 1) + ' / ' + TOTAL;
+        document.getElementById('btnBack').style.visibility = currentSlide === 0         ? 'hidden' : 'visible';
+        document.getElementById('btnNext').style.visibility = currentSlide === TOTAL - 1 ? 'hidden' : 'visible';
+    }
+
+    function nextSlide() { if (currentSlide < TOTAL - 1) { currentSlide++; updateSlide(); } }
+    function prevSlide() { if (currentSlide > 0)         { currentSlide--; updateSlide(); } }
+
+    // Helper: format to 1dp, trim trailing .0
+    function fmt(v) { return v % 1 === 0 ? v.toFixed(0) : v.toFixed(1); }
+
+    // ── MASTER RECALCULATION ─────────────────────────────────────────
+    // All waste figures scale linearly from the base CSV values at R50/m²/pm.
+    // Changing the rent rate rescales every financial figure on every slide.
+    function recalculateAll() {
+        const rentRate    = parseFloat(document.getElementById('rentInput').value)    || BASE_RATE;
+        const subletRate  = parseFloat(document.getElementById('subletInput').value)  || 85;
+        const recoveryPct = parseFloat(document.getElementById('recoveryInput').value)|| 35;
+
+        // Scale waste figures by rent rate ratio
+        const scaleFactor  = rentRate / BASE_RATE;
+        const ctWaste      = CT_BASE_WASTE  * scaleFactor;   // R million
+        const jhbWaste     = JHB_BASE_WASTE * scaleFactor;   // R million
+        const totalWaste   = ctWaste + jhbWaste;             // R million
+
+        // Phase targets: Phase 1 = CT total, Phase 2 = 60% JHB, Phase 3 = 40% JHB
+        const phase1 = ctWaste;
+        const phase2 = jhbWaste * 0.60;
+        const phase3 = jhbWaste * 0.40;
+
+        // Cash recovery (liquidation sales)
+        const cashRecovery = totalWaste * recoveryPct / 100;
+
+        // Sub-let opportunity: CT 600m² avg free, JHB 800m² avg free
+        const ctSubletAnnual  = Math.round(600 * subletRate * 12);
+        const jhbSubletAnnual = Math.round(800 * subletRate * 12);
+
+        // ── UPDATE EVERY DISPLAY ──────────────────────────────────────
+        // Slide 1 hero
+        const el = id => document.getElementById(id);
+        if (el('totalWasteHero'))    el('totalWasteHero').innerText    = fmt(totalWaste);
+
+        // Slide 2 health strip
+        if (el('totalWasteStrip'))   el('totalWasteStrip').innerText   = fmt(totalWaste);
+
+        // Slide 5 — Cape Town
+        if (el('ctRateDisplay'))     el('ctRateDisplay').innerText     = rentRate;
+        if (el('ctWasteSub'))        el('ctWasteSub').innerText        = fmt(ctWaste);
+        if (el('ctWasteDisplay'))    el('ctWasteDisplay').innerText    = fmt(ctWaste);
+
+        // Slide 6 — JHB
+        if (el('jhbRateDisplay'))    el('jhbRateDisplay').innerText    = rentRate;
+        if (el('jhbWasteSub'))       el('jhbWasteSub').innerText       = fmt(jhbWaste);
+        if (el('jhbWasteDisplay'))   el('jhbWasteDisplay').innerText   = fmt(jhbWaste);
+
+        // Slide 7 — Roadmap
+        if (el('roadmapRateDisplay')) el('roadmapRateDisplay').innerText = rentRate;
+        if (el('totalWasteRoadmap')) el('totalWasteRoadmap').innerText  = fmt(totalWaste);
+        if (el('totalWasteSummary')) el('totalWasteSummary').innerText  = fmt(totalWaste);
+        if (el('phase1Target'))      el('phase1Target').innerText       = fmt(phase1);
+        if (el('phase2Target'))      el('phase2Target').innerText       = fmt(phase2);
+        if (el('phase3Target'))      el('phase3Target').innerText       = fmt(phase3);
+        if (el('totalWasteFinal'))   el('totalWasteFinal').innerText    = fmt(totalWaste);
+        if (el('cashRecoveryDisplay')) el('cashRecoveryDisplay').innerText = fmt(cashRecovery);
+        if (el('recoveryPct'))       el('recoveryPct').innerText        = recoveryPct;
+
+        // Slide 4 — sub-let displays
+        document.querySelectorAll('.ct-sublet-display').forEach(e =>
+            e.innerText = (ctSubletAnnual / 1000).toFixed(0) + 'K');
+        document.querySelectorAll('.jhb-sublet-display').forEach(e =>
+            e.innerText = (jhbSubletAnnual / 1000).toFixed(0) + 'K');
+    }
+
+    function recalcPM() {
+        const pm = parseFloat(document.getElementById('pmInput').value) || 0;
+        const fmtPM = pm.toLocaleString('en-ZA');
+        document.getElementById('pmBudgetDisplay').innerText = fmtPM;
+        // Both total displays
+        const pmTotal = (pm * 3).toLocaleString('en-ZA');
+        document.getElementById('pmTotalDisplay').innerText  = Math.round(pm * 3 / 1000);
+        document.getElementById('pmTotalDisplay2').innerText = pmTotal;
+    }
+
+    // ── KEYBOARD NAV ─────────────────────────────────────────────────
+    document.addEventListener('keydown', e => {
+        if (e.key === 'ArrowRight') nextSlide();
+        if (e.key === 'ArrowLeft')  prevSlide();
+        if (e.key === 'Escape')     document.getElementById('ep').classList.remove('show');
+    });
+
+    // Close engine panel on outside click
+    document.addEventListener('click', e => {
+        const ep = document.getElementById('ep');
+        if (ep.classList.contains('show') && !ep.contains(e.target) && !e.target.closest('.engine-toggle')) {
+            ep.classList.remove('show');
+        }
+    });
+
+    // ── INIT ─────────────────────────────────────────────────────────
+    recalculateAll();
+    recalcPM();
+    updateSlide();   // called last so Back/Next visibility is correct from slide 1
+</script>
+</body>
+</html>

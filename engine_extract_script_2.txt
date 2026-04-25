@@ -1,0 +1,55 @@
+
+    (function(){
+        const PER_PAGE = 25;
+        let page_slide_audit = 1;
+        let filtered_slide_audit = [];
+
+        function getRows() {
+            return Array.from(document.querySelectorAll('#tbody_slide_audit tr'));
+        }
+
+        function render_slide_audit() {
+            const rows = filtered_slide_audit.length ? filtered_slide_audit : getRows();
+            const total = rows.length;
+            const pages = Math.max(1, Math.ceil(total / PER_PAGE));
+            if (page_slide_audit > pages) page_slide_audit = pages;
+            const start = (page_slide_audit - 1) * PER_PAGE;
+            const end   = start + PER_PAGE;
+            getRows().forEach(r => r.style.display = 'none');
+            rows.slice(start, end).forEach((r, i) => {
+                r.style.display = '';
+                r.style.background = i % 2 === 0 ? '#fff' : '#f8fafb';
+            });
+            document.getElementById('pageinfo_slide_audit').innerText =
+                `Page ${page_slide_audit} / ${pages}`;
+            document.getElementById('rowcount_slide_audit').innerText =
+                `${total.toLocaleString()} rows`;
+        }
+
+        window.filterTable_slide_audit = function() {
+            const q = document.getElementById('search_slide_audit').value.toLowerCase();
+            filtered_slide_audit = q
+                ? getRows().filter(r => r.dataset.raw.includes(q))
+                : [];
+            page_slide_audit = 1;
+            render_slide_audit();
+        };
+
+        window.changePage_slide_audit = function(dir) {
+            const rows = filtered_slide_audit.length ? filtered_slide_audit : getRows();
+            const pages = Math.max(1, Math.ceil(rows.length / PER_PAGE));
+            page_slide_audit = Math.min(pages, Math.max(1, page_slide_audit + dir));
+            render_slide_audit();
+        };
+
+        // Style header cells
+        document.querySelectorAll('#tbl_slide_audit thead th').forEach(th => {
+            th.style.cssText = 'padding:9px 11px;font-size:9.5px;font-weight:800;letter-spacing:0.5px;white-space:nowrap;';
+        });
+        document.querySelectorAll('#tbl_slide_audit td').forEach(td => {
+            td.style.cssText = 'padding:6px 11px;border-bottom:1px solid #f3f4f6;white-space:nowrap;color:#1a1a1a;';
+        });
+
+        render_slide_audit();
+    })();
+    
