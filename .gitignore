@@ -14,10 +14,8 @@ pip-delete-this-directory.txt
 
 # Large binaries and archives
 *.zip
-*.xlsx
-*.xlsm
-*.xls
-*.csv
-# Except the formatted ones if needed, but usually data is separate.
-# However, this project is "self-contained", so maybe the user wants the source.
-# I'll exclude them for now to keep the repo clean, but I'll add a note.
+# Data files included for full archival
+# *.xlsx
+# *.xlsm
+# *.xls
+# *.csv

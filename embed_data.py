@@ -384,24 +384,25 @@ html = re.sub(
     html
 )
 
-# 6c. Inject specific data slides after respective Hub slides
+# 6c. Inject specific data slides BEFORE the next section to avoid nesting
 import re
 
-# Insert CT liquidation right AFTER Slide 5 (CAPE TOWN HUB)
+# Insert CT liquidation BEFORE Slide 6 (JOHANNESBURG HUB)
 html, count_ct = re.subn(
-    r'(<!-- ═+\r?\n\s*SLIDE 5 [-—] CAPE TOWN HUB[\s\S]*?</div>)',
-    lambda m: m.group(1) + "\n" + slide_liq_ct,
+    r'(<!-- ═+\r?\n\s*SLIDE 6 [-—] JOHANNESBURG HUB)',
+    lambda m: slide_liq_ct + "\n" + m.group(1),
     html
 )
 
-# Insert JHB liquidation right AFTER Slide 6 (JOHANNESBURG HUB)
+# Insert JHB liquidation BEFORE Slide 7 (3-MONTH EXECUTION ROADMAP)
 html, count_jhb = re.subn(
-    r'(<!-- ═+\r?\n\s*SLIDE 6 [-—] JOHANNESBURG HUB[\s\S]*?</div>)',
-    lambda m: m.group(1) + "\n" + slide_liq_jhb,
+    r'(<!-- ═+\r?\n\s*SLIDE 7 [-—] 3-MONTH EXECUTION ROADMAP)',
+    lambda m: slide_liq_jhb + "\n" + m.group(1),
     html
 )
-if count_ct == 0: print("Warning: CT Hub slide marker not found.")
-if count_jhb == 0: print("Warning: JHB Hub slide marker not found.")
+
+if count_ct == 0: print("Warning: CT injection point (Slide 6 marker) not found.")
+if count_jhb == 0: print("Warning: JHB injection point (Slide 7 marker) not found.")
 
 # 6d. Inject remaining data slides just before </div><!-- /deck -->
 INJECT_MARKER = "</div><!-- /deck -->"
